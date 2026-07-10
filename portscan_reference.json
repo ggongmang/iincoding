@@ -1,0 +1,102 @@
+{
+  "Bwd Packet Length Std": {
+    "mean": 1.679903507232666,
+    "std": 58.18398666381836,
+    "median": 0.0
+  },
+  "Flow Bytes/s": {
+    "mean": 245243.8125,
+    "std": 511465.78125,
+    "median": 137931.03125
+  },
+  "Fwd IAT Total": {
+    "mean": 145531.9828088048,
+    "std": 3237907.87251408,
+    "median": 0.0
+  },
+  "Bwd Header Length": {
+    "mean": 20.337274877205747,
+    "std": 5.48478859372775,
+    "median": 20.0
+  },
+  "Average Packet Size": {
+    "mean": 4.937325954437256,
+    "std": 34.227962493896484,
+    "median": 3.0
+  },
+  "PSH Flag Count": {
+    "mean": 0.9992723303620157,
+    "std": 0.026966762516543973,
+    "median": 1.0
+  },
+  "URG Flag Count": {
+    "mean": 0.0,
+    "std": 0.0,
+    "median": 0.0
+  },
+  "Init_Win_bytes_forward": {
+    "mean": 15185.047480443878,
+    "std": 14110.49020407999,
+    "median": 29200.0
+  },
+  "Idle Mean": {
+    "mean": 134959.390625,
+    "std": 3061860.0,
+    "median": 0.0
+  },
+  "Idle Max": {
+    "mean": 134986.6704566127,
+    "std": 3061963.495957887,
+    "median": 0.0
+  },
+  "Total Length of Bwd Packets": {
+    "mean": 14.754502455885028,
+    "std": 314.2498081283119,
+    "median": 6.0
+  },
+  "Total Fwd Packets": {
+    "mean": 1.0260141895579407,
+    "std": 0.2755311174578426,
+    "median": 1.0
+  },
+  "Init_Win_bytes_backward": {
+    "mean": 288.8924868109878,
+    "std": 2882.9182230587326,
+    "median": 0.0
+  },
+  "Fwd IAT Mean": {
+    "mean": 132057.59375,
+    "std": 3057069.0,
+    "median": 0.0
+  },
+  "Fwd IAT Max": {
+    "mean": 135239.83827542295,
+    "std": 3062007.175262623,
+    "median": 0.0
+  },
+  "Bwd Packets/s": {
+    "mean": 34851.48046875,
+    "std": 71082.8359375,
+    "median": 20408.1640625
+  },
+  "Active Std": {
+    "mean": 26.90721321105957,
+    "std": 2821.28271484375,
+    "median": 0.0
+  },
+  "ACK Flag Count": {
+    "mean": 0.0006367109332363107,
+    "std": 0.025226244572187216,
+    "median": 0.0
+  },
+  "Fwd Packets/s": {
+    "mean": 34874.1328125,
+    "std": 71072.6015625,
+    "median": 20408.1640625
+  },
+  "Fwd Packet Length Std": {
+    "mean": 0.06059618666768074,
+    "std": 1.839253306388855,
+    "median": 0.0
+  }
+}

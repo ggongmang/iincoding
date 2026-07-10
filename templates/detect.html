@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}탐지 — Real-time AI IDS{% endblock %}
+{% block extra_style %}
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr) 1.4fr; gap: 14px; margin-bottom: 22px; }
+  .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; }
+  .stat .label { font-family: var(--font-mono); font-size: 10px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat .value { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .stat.attack .value { color: var(--amber); }
+  .stat.benign .value { color: var(--sage); }
+  .spark-box { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+  .spark-box .label { font-family: var(--font-mono); font-size: 10px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  canvas#spark { width: 100%; height: 34px; display: block; }
+  .test-panel {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+    padding: 12px 14px; border: 1px dashed var(--line); border-radius: 4px;
+    font-size: 12.5px; color: var(--ink-dim);
+  }
+  button.test-btn {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 500;
+    border: 1px solid; border-radius: 4px; padding: 6px 12px; cursor: pointer; background: transparent;
+  }
+  button.test-btn.attack { color: var(--amber); border-color: var(--amber-dim); }
+  button.test-btn.attack:hover { background: var(--amber-dim); }
+  button.test-btn.benign { color: var(--sage); border-color: var(--sage-dim); }
+  button.test-btn.benign:hover { background: var(--sage-dim); }
+  table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12.5px; }
+  th { text-align: left; color: var(--ink-dim); font-weight: 400; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px 10px; border-bottom: 1px solid #2c2930; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 10.5px; font-weight: 500; }
+  .badge.attack { background: var(--amber-dim); color: var(--amber); }
+  .badge.benign { background: var(--sage-dim); color: var(--sage); }
+  tr.synthetic td { color: var(--ink-dim); }
+  .tag-synthetic { font-size: 9.5px; color: var(--ink-dim); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; margin-left: 6px; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--ink-dim); font-family: var(--font-mono); font-size: 12.5px; }
+  .feature-panel {
+    border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; margin-bottom: 18px;
+    background: var(--bg);
+  }
+  .feature-panel summary {
+    cursor: pointer; font-family: var(--font-mono); font-size: 12px; color: var(--ink-dim);
+    list-style: none;
+  }
+  .feature-panel summary::-webkit-details-marker { display: none; }
+  .feature-panel summary:before { content: "▸ "; color: var(--amber); }
+  .feature-panel[open] summary:before { content: "▾ "; }
+  .feature-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .feature-chip {
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink);
+    background: var(--bg-raised); border: 1px solid var(--line); border-radius: 3px;
+    padding: 3px 8px;
+  }
+{% endblock %}
+{% block content %}
+
+<div class="eyebrow">02 · 탐지</div>
+<h1>이 컴퓨터의 실제 트래픽</h1>
+<p class="lede">
+  저장된 데이터를 재생하는 시뮬레이션이 아니라, 이 페이지를 보고 있는 컴퓨터의 실제 네트워크
+  트래픽을 <strong>Npcap으로 직접 캡처</strong>해 flow 단위로 묶고, 20개 feature를 그 자리에서
+  계산해 XGBoost로 분류한 결과다.
+</p>
+
+<details class="feature-panel">
+  <summary>현재 사용 중인 모델: {{ model_key }} — {{ n_features }}개 feature (클릭해서 목록 보기)</summary>
+  <p style="font-size:12px; color:var(--ink-dim); margin:10px 0 0;">
+    <a href="/research" style="color:var(--amber);">연구 결과 페이지</a>에서 Pareto Frontier 분석으로
+    선정한 설정이다. 77개 전체 feature 중 아래 {{ n_features }}개만 실시간으로 계산해 사용한다.
+  </p>
+  <div class="feature-chips">
+    {% for f in feature_order %}
+    <span class="feature-chip">{{ f }}</span>
+    {% endfor %}
+  </div>
+</details>
+
+<div class="monitor-frame">
+  <div class="live-tag"><span class="dot-pulse"></span>LIVE · RFE_k20 · XGBoost</div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="label">Packets</div><div class="value" id="stat-packets">0</div></div>
+    <div class="stat"><div class="label">Flows</div><div class="value" id="stat-flows">0</div></div>
+    <div class="stat benign"><div class="label">Benign</div><div class="value" id="stat-benign">0</div></div>
+    <div class="stat attack"><div class="label">Attack</div><div class="value" id="stat-attack">0</div></div>
+    <div class="spark-box">
+      <div class="label">Packets / sec</div>
+      <canvas id="spark" width="220" height="34"></canvas>
+    </div>
+  </div>
+
+  <div class="test-panel">
+    파이프라인 검증 (CICIDS2017 test set의 실제 라벨 샘플을 직접 주입 — 실제 캡처 아님):
+    <button class="test-btn attack" onclick="inject(1)">공격 샘플 주입</button>
+    <button class="test-btn benign" onclick="inject(0)">정상 샘플 주입</button>
+  </div>
+
+  <div id="log-container">
+    <div class="empty-state">트래픽 대기 중 — 다른 프로그램으로 네트워크를 사용하면 몇 초 후 flow가 표시됩니다.</div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+let sparkHistory = new Array(40).fill(0);
+let lastPacketCount = 0;
+
+function drawSpark() {
+  const canvas = document.getElementById("spark");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const max = Math.max(...sparkHistory, 1);
+  const step = w / (sparkHistory.length - 1);
+  ctx.beginPath();
+  sparkHistory.forEach((v, i) => {
+    const x = i * step;
+    const y = h - (v / max) * (h - 4) - 2;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = "#6bb394";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+async function poll() {
+  try {
+    const res = await fetch("/api/results");
+    const data = await res.json();
+
+    document.getElementById("stat-packets").textContent = data.stats.packets_seen;
+    document.getElementById("stat-flows").textContent = data.stats.total_flows;
+    document.getElementById("stat-benign").textContent = data.stats.benign;
+    document.getElementById("stat-attack").textContent = data.stats.attack;
+
+    const delta = Math.max(0, data.stats.packets_seen - lastPacketCount);
+    lastPacketCount = data.stats.packets_seen;
+    sparkHistory.push(delta);
+    sparkHistory.shift();
+    drawSpark();
+
+    const container = document.getElementById("log-container");
+    if (data.results.length === 0) {
+      container.innerHTML = '<div class="empty-state">트래픽 대기 중 — 다른 프로그램으로 네트워크를 사용하면 몇 초 후 flow가 표시됩니다.</div>';
+    } else {
+      let html = '<table><thead><tr><th>Time</th><th>Source</th><th>Destination</th><th>Proto</th><th>Prediction</th><th>Confidence</th><th>Latency(ms)</th></tr></thead><tbody>';
+      for (const r of data.results) {
+        const badgeClass = r.prediction === "attack" ? "attack" : "benign";
+        const badgeText = r.prediction === "attack" ? "ATTACK" : "BENIGN";
+        const rowClass = r.synthetic ? "synthetic" : "";
+        const tag = r.synthetic ? `<span class="tag-synthetic">TEST · 실제라벨 ${r.true_label === 1 ? "공격" : "정상"}</span>` : "";
+        html += `<tr class="${rowClass}">
+          <td>${r.time}</td><td>${r.src}</td><td>${r.dst}</td><td>${r.proto}</td>
+          <td><span class="badge ${badgeClass}">${badgeText}</span>${tag}</td>
+          <td>${(r.confidence * 100).toFixed(1)}%</td>
+          <td>${r.latency_ms.toFixed(4)}</td>
+        </tr>`;
+      }
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+  } catch (e) { console.error("polling error", e); }
+}
+
+async function inject(label) {
+  await fetch(`/api/inject/${label}`);
+  poll();
+}
+
+drawSpark();
+poll();
+setInterval(poll, 1000);
+</script>
+{% endblock %}

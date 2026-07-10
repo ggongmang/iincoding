@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Real-time AI IDS — 홈{% endblock %}
+{% block extra_style %}
+  .finding-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line); margin: 16px 0 24px;
+  }
+  .finding { background: var(--bg); padding: 16px 18px; }
+  .finding .num { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--sage); }
+  .finding .desc { font-size: 12px; color: var(--ink-dim); margin-top: 6px; }
+  @media (max-width: 700px) { .finding-grid { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block content %}
+
+<div class="eyebrow">3학년 1학기 · 정보보안 동아리 프로젝트</div>
+<h1>Feature 78개 중 20개만으로도, 침입탐지는 그대로 작동한다</h1>
+<p class="lede">
+  네트워크 트래픽에서 공격을 잡아내는 AI 모델(IDS)은 패킷 하나당 수십 개의 정보를 본다.
+  이 프로젝트는 그중 실제로 몇 개가 필요한지를 실험으로 확인하고,
+  그 결론을 실제 네트워크에 배포해 직접 증명한 결과다.
+</p>
+
+<section>
+  <div class="section-head">
+    <span class="section-num">·</span>
+    <span class="section-title">이 웹사이트는 어디에 쓰나</span>
+  </div>
+  <p class="body-text">
+    지금 보고 있는 컴퓨터의 네트워크 트래픽을 실시간으로 감시하다가, 공격으로 의심되는 연결이
+    포착되면 자동으로 Windows 방화벽을 통해 그 IP를 차단하는 도구다. 예를 들어 개인 PC나
+    소규모 서버 하나를 24시간 지켜보면서, 이상한 접속이 반복되면 알아서 막아주는 "개인용
+    경비원" 같은 역할이다. 판단 기준(어떤 feature 20개를 볼 것인지)은 감으로 정한 게 아니라
+    실험으로 검증한 것이고, 판단 과정과 조치 이력은 전부 기록에 남아 나중에 확인할 수 있다.
+  </p>
+</section>
+
+<section>
+  <div class="section-head">
+    <span class="section-num">·</span>
+    <span class="section-title">장단점</span>
+  </div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+    <div>
+      <div style="font-family:var(--font-mono); font-size:11px; color:var(--sage); margin-bottom:10px; text-transform:uppercase; letter-spacing:0.05em;">장점</div>
+      <ul style="margin:0; padding-left:18px; font-size:13.5px; color:var(--ink-dim); line-height:1.9;">
+        <li>실제 트래픽으로 동작 — 저장된 데이터 재생이 아님</li>
+        <li>탐지에서 끝나지 않고 방화벽 차단까지 자동 실행</li>
+        <li>오탐 방지 안전장치(수동승인 기본, 화이트리스트, 반복탐지 조건)</li>
+        <li>모든 판단·조치가 DB에 영구 기록되어 사후 추적 가능</li>
+        <li>feature 20개만 계산 — 저사양 환경에서도 상대적으로 가벼움</li>
+        <li>무료/오픈소스, 코드 전체 공개</li>
+      </ul>
+    </div>
+    <div>
+      <div style="font-family:var(--font-mono); font-size:11px; color:var(--amber); margin-bottom:10px; text-transform:uppercase; letter-spacing:0.05em;">단점 / 한계</div>
+      <ul style="margin:0; padding-left:18px; font-size:13.5px; color:var(--ink-dim); line-height:1.9;">
+        <li>학습한 적 없는 공격 패턴은 놓칠 수 있음 (실측으로 확인됨, §연구결과)</li>
+        <li>공격 여부만 판단 — 공격 "종류"까지는 구분 못 함</li>
+        <li>Windows 전용 (netsh 방화벽 연동)</li>
+        <li>컴퓨터 한 대 단위로 동작 — 네트워크 전체 감시는 아님</li>
+        <li>개발용 서버로 실행됨 (상용 배포용 서버 아님)</li>
+        <li>패킷 캡처·방화벽 제어를 위해 관리자 권한 필요</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <span class="section-num">00</span>
+    <span class="section-title">이 프로젝트의 구성</span>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:14px;">
+
+    <a href="/research" style="text-decoration:none; color:inherit;">
+      <div class="monitor-frame" style="min-height:150px;">
+        <div style="font-family:var(--font-mono); font-size:11px; color:var(--amber); margin-bottom:8px;">01</div>
+        <div style="font-family:var(--font-display); font-weight:700; font-size:16px; margin-bottom:8px;">연구 결과</div>
+        <p style="font-size:13px; color:var(--ink-dim); margin:0;">
+          Feature Selection 실험 — F1, 학습시간, 추론시간 분석과 Pareto Frontier
+        </p>
+      </div>
+    </a>
+
+    <a href="/detect" style="text-decoration:none; color:inherit;">
+      <div class="monitor-frame" style="min-height:150px;">
+        <div style="font-family:var(--font-mono); font-size:11px; color:var(--amber); margin-bottom:8px;">02</div>
+        <div style="font-family:var(--font-display); font-weight:700; font-size:16px; margin-bottom:8px;">탐지</div>
+        <p style="font-size:13px; color:var(--ink-dim); margin:0;">
+          이 컴퓨터의 실제 트래픽을 실시간으로 캡처해 20개 feature로 분류
+        </p>
+      </div>
+    </a>
+
+    <a href="/respond" style="text-decoration:none; color:inherit;">
+      <div class="monitor-frame" style="min-height:150px;">
+        <div style="font-family:var(--font-mono); font-size:11px; color:var(--amber); margin-bottom:8px;">03</div>
+        <div style="font-family:var(--font-display); font-weight:700; font-size:16px; margin-bottom:8px;">대응</div>
+        <p style="font-size:13px; color:var(--ink-dim); margin:0;">
+          공격으로 판단된 IP를 Windows 방화벽으로 차단 (수동 승인 기본)
+        </p>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <span class="section-num">·</span>
+    <span class="section-title">요약</span>
+  </div>
+  <p class="body-text">
+    CICIDS2017 데이터셋으로 77개 feature를 20개까지 줄여도 F1-score가 0.999로 유지된다는 것을
+    실험으로 확인했다(RFE 기법). 이 결론을 검증하려고 실제로 배포까지 했다 — 저장된 데이터를
+    재생하는 시뮬레이션이 아니라, Npcap으로 실제 네트워크 패킷을 캡처하고 그 자리에서 20개
+    feature만 계산해 XGBoost로 분류하는 시스템이다. 탐지에서 끝나지 않고, 공격으로 판단된 IP를
+    실제 Windows 방화벽 규칙으로 차단하는 대응 기능까지 구현했다.
+  </p>
+</section>
+
+<section>
+  <div class="section-head">
+    <span class="section-num">·</span>
+    <span class="section-title">"AI 기반"이 정확히 뭘 의미하는가</span>
+  </div>
+  <p class="body-text">
+    이 시스템에서 <strong>AI(XGBoost)가 실제로 쓰이는 지점은 "공격/정상 분류" 한 단계뿐</strong>이다.
+    위험도 평가, 차단 여부 결정, 로그 저장, 포렌식 통계는 전부 규칙 기반(rule-based) 자동화이며
+    AI가 아니다. 이는 실제 상용 AI 보안 제품들도 대부분 같은 구조다 — AI가 판단의 핵심(두뇌)을
+    맡고, 그 판단을 실행하는 나머지 파이프라인은 일반적인 소프트웨어 엔지니어링으로 구성된다.
+  </p>
+  <div class="finding-grid" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="finding"><div class="num" style="font-size:14px;">네트워크 기반</div>
+      <div class="desc">단일 호스트 인터페이스 단위 (전체 네트워크 아님)</div></div>
+    <div class="finding"><div class="num" style="font-size:14px;">오용탐지</div>
+      <div class="desc">라벨링된 공격 패턴 학습 (이상탐지 아님)</div></div>
+    <div class="finding"><div class="num" style="font-size:14px;">Flow 기반</div>
+      <div class="desc">개별 패킷이 아닌 flow 통계로 판단</div></div>
+    <div class="finding"><div class="num" style="font-size:14px;">AI = 분류만</div>
+      <div class="desc">차단·로깅·위험도평가는 규칙 기반</div></div>
+  </div>
+</section>
+
+{% endblock %}

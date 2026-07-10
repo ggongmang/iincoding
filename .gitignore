@@ -1,0 +1,26 @@
+# 실행 중 생성되는 개인 로그/상태 파일 (커밋하면 안 됨)
+ids_events.db
+ids_events_test.db
+blocked_ips.json
+whitelist.json
+stream_buffer.csv
+
+# 원본 CICIDS2017 CSV (용량 크고, 재배포 라이선스 확인 필요 - 대신 다운로드 링크를 README에 안내)
+*.pcap_ISCX.csv
+cicids_clean_full.pkl
+cicids_sample.pkl
+X_train.npy
+X_test.npy
+y_train.npy
+y_test.npy
+
+# 파이썬 캐시
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS/에디터
+.DS_Store
+Thumbs.db
+.vscode/

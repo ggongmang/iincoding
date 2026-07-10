@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}연구 결과 — Real-time AI IDS{% endblock %}
+{% block extra_style %}
+  .finding-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line); margin-bottom: 24px;
+  }
+  .finding { background: var(--bg); padding: 20px 22px; }
+  .finding .num { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--sage); }
+  .finding .desc { font-size: 13px; color: var(--ink-dim); margin-top: 6px; }
+  img.chart { width: 100%; border-radius: 4px; border: 1px solid var(--line); margin: 20px 0; }
+  @media (max-width: 700px) { .finding-grid { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block content %}
+
+<div class="eyebrow">01 · 연구 결과</div>
+<h1>77개 중 몇 개면 충분한가</h1>
+<p class="lede">
+  CICIDS2017 데이터셋으로 Feature 수를 77개에서 10개까지 줄여가며 탐지 성능(F1-score)과
+  처리 효율(학습시간·추론시간)을 측정했다. Mutual Information과 RFE, 두 가지 선택 기법을
+  비교하고 Pareto Frontier로 최적 지점을 찾았다.
+</p>
+
+<div class="finding-grid">
+  <div class="finding">
+    <div class="num">77 → 20</div>
+    <div class="desc">Feature를 74% 줄여도 F1-score는 0.999로 유지됨 (RFE 기법)</div>
+  </div>
+  <div class="finding">
+    <div class="num">2.8배</div>
+    <div class="desc">학습시간 단축 (Feature 수와 R²=0.99의 선형관계)</div>
+  </div>
+  <div class="finding">
+    <div class="num">R²≈0</div>
+    <div class="desc">단일 샘플 추론시간은 Feature 수와 무관 — 트리 순회 오버헤드가 지배적</div>
+  </div>
+</div>
+
+<img src="/static/results_visualization.png" class="chart" alt="Feature 수에 따른 F1, 학습시간, 추론시간, Pareto Frontier 그래프">
+
+<p class="body-text">
+  <strong>결론:</strong> 실제 배포 시스템은 flow가 끝날 때마다 한 건씩 판단하는 단일 추론 방식인데,
+  단일 추론시간은 feature 수와 무관했다(R²≈0 — 트리 순회 오버헤드가 지배적). Feature 수 감소가
+  실질적 이득을 주는 지표는 <strong>학습시간</strong>이었다(R²=0.98~0.995). 이 기준의 Pareto
+  Frontier에서는 RFE, k=10이 가장 적은 feature로 최적 지점이었지만, k=10과 k=20의 F1·학습시간
+  차이가 미미했고 scanme.nmap.org 실증에서 확인된 일반화 한계를 고려해 feature를 조금 더
+  확보하는 쪽(k=20)을 최종 채택했다. 즉 <strong>"feature selection이 실시간 탐지 속도를
+  개선한다"가 아니라 "학습/재학습 비용을 줄인다"</strong>는 것이 정확한 결론이다.
+  <a href="/detect" style="color:var(--amber);">탐지 페이지</a>는 이 RFE, k=20 설정으로
+  실제 네트워크 트래픽을 실시간 분류한다.
+</p>
+
+<section>
+  <div class="section-head">
+    <span class="section-num">·</span>
+    <span class="section-title">방법론 요약</span>
+  </div>
+  <p class="body-text">
+    데이터셋: CICIDS2017 (Monday-Benign, Wednesday-DoS, Friday-DDoS, Friday-PortScan) · 전처리:
+    중복 제거, 무한값/결측치 처리, Destination Port 제외(데이터 누수 우려) · 샘플링: benign 10만 +
+    attack 5만 (계산 자원 제약으로 원본 3.15:1 비율을 2:1로 조정; 공격 "유형별" 내부 비율만
+    원본과 동일하게 층화추출) · 모델: XGBoost (n_estimators=100, max_depth=6) · 반복: Random Seed
+    5회 — 단, train/test 분리는 고정하고 모델의 random_state만 변경했으며 subsample/colsample도
+    기본값(1.0)이라 실질적 반복 효과는 거의 없었음(F1 표준편차 5회 모두 0.0) · 분석: 선형회귀,
+    Pareto Frontier, ΔF1 임계점 분석
+  </p>
+</section>
+
+<section>
+  <div class="section-head">
+    <span class="section-num">·</span>
+    <span class="section-title">한계 (Threats to Validity)</span>
+  </div>
+  <p class="body-text">
+    <strong>RFE 편향 가능성</strong>: RFE는 평가에 쓴 것과 같은 계열(경량 XGBoost)의 feature
+    importance로 선택되었다. "RFE가 MI보다 우수하다"는 결과의 일부는 선택 원리 자체의 우수성이
+    아니라, 최종 평가 모델과 같은 모델 계열로 뽑은 feature가 유리하게 작용한 동어반복적 효과일
+    수 있다. 다른 계열 모델(로지스틱 회귀 등)을 wrapper로 쓴 비교 실험 없이는 이 두 효과를
+    분리할 수 없다. 그 외 한계는
+    <a href="https://github.com/ggongmang/iincoding" style="color:var(--amber);">GitHub README</a>의
+    Threats to Validity 섹션에 정리했다.
+  </p>
+</section>
+
+{% endblock %}

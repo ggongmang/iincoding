@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>{% block title %}Real-time AI IDS{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1c1a1e;
+    --bg-raised: #26232a;
+    --line: #38343d;
+    --ink: #ede9e3;
+    --ink-dim: #9b9399;
+    --amber: #e8a33d;
+    --amber-dim: #4a3a22;
+    --sage: #6bb394;
+    --sage-dim: #24352c;
+    --font-display: "Space Grotesk", sans-serif;
+    --font-body: "IBM Plex Sans KR", sans-serif;
+    --font-mono: "IBM Plex Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    margin: 0;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 32px 80px; }
+
+  nav {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 48px;
+  }
+  .nav-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .brand .dot { color: var(--amber); }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-dim);
+    text-decoration: none;
+    padding: 7px 13px;
+    border-radius: 4px;
+    transition: color 0.15s, background 0.15s;
+  }
+  .nav-links a:hover { color: var(--ink); background: var(--bg-raised); }
+  .nav-links a.active { color: var(--amber); background: var(--amber-dim); }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--amber);
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.28;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-size: 15.5px;
+    color: var(--ink-dim);
+    max-width: 620px;
+    margin: 0 0 36px;
+  }
+
+  section { margin-bottom: 40px; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-num { font-family: var(--font-mono); font-size: 13px; color: var(--amber); }
+  .section-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+
+  p.body-text { font-size: 14.5px; color: var(--ink-dim); margin: 0 0 14px; }
+  p.body-text strong { color: var(--ink); font-weight: 500; }
+
+  .monitor-frame {
+    border: 1px solid var(--line);
+    background: var(--bg-raised);
+    border-radius: 6px;
+    padding: 24px;
+  }
+  .live-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--sage);
+    margin-bottom: 18px;
+  }
+  .dot-pulse {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--sage);
+    animation: blink 1.6s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+  footer {
+    max-width: 920px; margin: 40px auto 0; padding: 20px 32px 0;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim);
+    display: flex; justify-content: space-between;
+  }
+
+  {% block extra_style %}{% endblock %}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand">Real-time AI IDS<span class="dot">.</span></div>
+    <div class="nav-links">
+      <a href="/" class="{{ 'active' if active=='home' else '' }}">홈</a>
+      <a href="/research" class="{{ 'active' if active=='research' else '' }}">연구 결과</a>
+      <a href="/detect" class="{{ 'active' if active=='detect' else '' }}">탐지</a>
+      <a href="/respond" class="{{ 'active' if active=='respond' else '' }}">대응</a>
+      <a href="/forensics" class="{{ 'active' if active=='forensics' else '' }}">포렌식</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  {% block content %}{% endblock %}
+</div>
+
+<footer>
+  <span>데이터셋: CICIDS2017 · 모델: XGBoost (RFE, k=20) · 캡처: Scapy + Npcap</span>
+  <span>2026-07</span>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

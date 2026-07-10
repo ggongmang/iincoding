@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}포렌식 — Real-time AI IDS{% endblock %}
+{% block extra_style %}
+  .stat-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 28px; }
+  .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; }
+  .stat .label { font-family: var(--font-mono); font-size: 10px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat .value { font-family: var(--font-display); font-size: 24px; font-weight: 700; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12.5px; }
+  th { text-align: left; color: var(--ink-dim); font-weight: 400; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px 10px; border-bottom: 1px solid #2c2930; }
+  tr:last-child td { border-bottom: none; }
+  .sev-badge { display: inline-block; font-size: 9.5px; font-weight: 500; border: 1px solid; border-radius: 3px; padding: 1px 6px; }
+  .none-text { font-size: 12px; color: var(--ink-dim); font-family: var(--font-mono); padding: 10px 0; }
+{% endblock %}
+{% block content %}
+
+<div class="eyebrow">사후 분석 (Forensics)</div>
+<h1>탐지 이력 및 대응 감사 로그</h1>
+<p class="lede">
+  모든 flow 분류 결과와 대응 조치는 SQLite에 영구 저장된다. 서버를 재시작해도 이력이 남아있어야
+  "탐지했다"는 주장을 나중에 검증할 수 있다.
+</p>
+
+<section>
+  <div class="section-head"><span class="section-num">·</span><span class="section-title">누적 통계</span></div>
+  <div class="stat-row">
+    <div class="stat"><div class="label">총 분류된 Flow (실제 캡처)</div><div class="value" id="stat-total">-</div></div>
+    <div class="stat"><div class="label">그중 공격 판정 (실제 캡처)</div><div class="value" id="stat-attacks">-</div></div>
+  </div>
+  <p class="body-text" style="font-size:12.5px;">
+    파이프라인 검증용 테스트 주입(203.0.113.0/24 대역)은 <b id="stat-test" style="color:var(--ink);"></b>건 —
+    위 통계에서 제외됨.
+  </p>
+</section>
+
+<section>
+  <div class="section-head"><span class="section-num">·</span><span class="section-title">반복 공격자 (Top offenders)</span></div>
+  <div id="offenders-container"><div class="none-text">불러오는 중...</div></div>
+</section>
+
+<section>
+  <div class="section-head"><span class="section-num">·</span><span class="section-title">최근 대응 조치 로그</span></div>
+  <div id="actions-container"><div class="none-text">불러오는 중...</div></div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadForensics() {
+  try {
+    const res = await fetch("/api/forensics");
+    const data = await res.json();
+
+    document.getElementById("stat-total").textContent = data.total_events;
+    document.getElementById("stat-attacks").textContent = data.total_attacks;
+    document.getElementById("stat-test").textContent = data.test_events;
+
+    const sevColor = { HIGH: "var(--amber)", MEDIUM: "#c9a25a", LOW: "var(--ink-dim)" };
+    const offEl = document.getElementById("offenders-container");
+    if (data.top_offenders.length === 0) {
+      offEl.innerHTML = '<div class="none-text">기록 없음</div>';
+    } else {
+      let html = '<table><thead><tr><th>IP</th><th>발생횟수</th><th>심각도</th><th>상태</th><th>최초탐지</th><th>최근탐지</th></tr></thead><tbody>';
+      for (const o of data.top_offenders) {
+        const isTest = o.attacker_ip.startsWith("203.0.113.");
+        const testTag = isTest ? ' <span style="font-size:9.5px;color:var(--ink-dim);border:1px solid var(--line);border-radius:3px;padding:1px 5px;">TEST</span>' : '';
+        html += `<tr>
+          <td>${o.attacker_ip}${testTag}</td><td>${o.occurrence_count}</td>
+          <td><span class="sev-badge" style="color:${sevColor[o.severity]};border-color:${sevColor[o.severity]};">${o.severity}</span></td>
+          <td>${o.status}</td><td>${o.first_seen_str}</td><td>${o.last_seen_str}</td>
+        </tr>`;
+      }
+      html += '</tbody></table>';
+      offEl.innerHTML = html;
+    }
+
+    const actEl = document.getElementById("actions-container");
+    if (data.recent_actions.length === 0) {
+      actEl.innerHTML = '<div class="none-text">기록 없음</div>';
+    } else {
+      let html = '<table><thead><tr><th>시각</th><th>IP</th><th>조치</th><th>주체</th><th>실제반영확인</th><th>상세</th></tr></thead><tbody>';
+      for (const a of data.recent_actions) {
+        html += `<tr>
+          <td>${a.time_str}</td><td>${a.ip}</td><td>${a.action_type}</td><td>${a.operator}</td>
+          <td>${a.verified ? "✓ 확인됨" : "✗ 실패"}</td><td>${a.verify_detail || ""}</td>
+        </tr>`;
+      }
+      html += '</tbody></table>';
+      actEl.innerHTML = html;
+    }
+  } catch (e) { console.error(e); }
+}
+loadForensics();
+setInterval(loadForensics, 3000);
+</script>
+{% endblock %}
