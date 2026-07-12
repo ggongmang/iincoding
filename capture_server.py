@@ -341,22 +341,39 @@ def api_forensics():
 
 def _ensure_admin():
     """관리자 권한이 아니면 UAC 승격 요청 후 재실행. exe로 패키징했을 때 더블클릭만으로
-    "관리자 권한으로 실행"을 누른 것과 동일한 효과를 내기 위함."""
+    "관리자 권한으로 실행"을 누른 것과 동일한 효과를 내기 위함.
+
+    ShellExecuteW의 반환값을 반드시 확인한다 (32 이하면 실패 - 예: 사용자가 UAC 팝업에서
+    "아니오"를 누른 경우). 실패해도 조용히 죽지 않고, 화면에 메시지를 남기고 그대로 진행한다
+    (관리자 권한 없이는 방화벽 차단이 안 될 뿐, 캡처/탐지 자체는 일부 기능이 될 수도 있으므로)."""
     import sys
     import ctypes
 
     if sys.platform != "win32":
-        return  # Windows가 아니면 승격 로직 스킵 (개발/테스트 환경 등)
+        return
     try:
         is_admin = ctypes.windll.shell32.IsUserAnAdmin()
     except Exception:
         is_admin = False
 
     if not is_admin:
-        # 현재 실행 파일을 관리자 권한으로 재실행하고, 원래 프로세스는 종료
         params = " ".join(f'"{a}"' for a in sys.argv[1:])
-        ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, params, None, 1)
-        sys.exit(0)
+        try:
+            result = ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, params, None, 1)
+            # ShellExecuteW는 32보다 큰 값을 반환해야 성공. 32 이하는 전부 실패(사용자 거부 포함).
+            if result > 32:
+                sys.exit(0)  # 승격된 새 프로세스가 뜨는 중이므로, 지금 프로세스는 정상 종료
+            else:
+                print("=" * 60)
+                print("[경고] 관리자 권한 승격에 실패했습니다 (UAC 팝업에서 거부했거나 오류 발생).")
+                print("방화벽 자동차단 기능은 작동하지 않을 수 있습니다.")
+                print("관리자 권한으로 다시 실행하려면, 이 프로그램을 마우스 우클릭 후")
+                print("'관리자 권한으로 실행'을 선택하세요.")
+                print("=" * 60)
+                print("그래도 나머지 기능(탐지, 대시보드)은 계속 실행합니다...")
+        except Exception as e:
+            print(f"[경고] 관리자 권한 승격 중 오류 발생: {e}")
+            print("권한 없이 계속 실행합니다 (방화벽 차단 기능 제한될 수 있음).")
 
 
 def _open_browser_delayed():
@@ -366,8 +383,22 @@ def _open_browser_delayed():
 
 
 if __name__ == "__main__":
-    _ensure_admin()
-    threading.Thread(target=capture_thread, daemon=True).start()
-    threading.Thread(target=expiry_thread, daemon=True).start()
-    threading.Thread(target=_open_browser_delayed, daemon=True).start()
-    app.run(debug=False, port=5000)
+    _ensure_admin()  # 승격 성공 시 여기서 sys.exit(0)으로 빠져나감 (아래 try/finally 안 거침)
+    try:
+        threading.Thread(target=capture_thread, daemon=True).start()
+        threading.Thread(target=expiry_thread, daemon=True).start()
+        threading.Thread(target=_open_browser_delayed, daemon=True).start()
+        app.run(debug=False, port=5000)
+    except Exception as e:
+        import traceback
+        print("\n" + "=" * 60)
+        print("[오류] 프로그램 실행 중 예외가 발생해 종료됩니다.")
+        print(f"오류 내용: {e}")
+        print("=" * 60)
+        traceback.print_exc()
+        print("\n(참고: 포트 5000이 이미 다른 프로그램에서 사용 중이거나,")
+        print(" Npcap이 설치되어 있지 않으면 이런 오류가 날 수 있습니다.)")
+    finally:
+        # 더블클릭으로 실행한 경우, 이 줄이 없으면 콘솔 창이 순식간에 닫혀버려서
+        # 위의 에러 메시지를 읽을 새도 없이 프로그램이 사라진다. 반드시 사용자 입력을 기다린다.
+        input("\n종료하려면 Enter 키를 누르세요...")

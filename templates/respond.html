@@ -41,6 +41,12 @@
   통신을 막는 사고를 방지하기 위해, AI가 공격이라 판단해도 사람이 확인 후 차단 여부를 결정한다.
   게이트웨이·자기 자신 IP는 화이트리스트로 원천 차단 대상에서 제외된다.
 </p>
+<p class="lede" style="color:var(--amber); font-size:13.5px;">
+  ⚠ 한계: "2회 이상 반복 탐지" 조건은 무작위 단발성 오판은 막아주지만, 모델이 매번 같은
+  방향으로 틀리는 체계적 오류(예: <a href="/research" style="color:var(--amber);">연구 결과</a>에
+  나온 저속 스캔 미탐)에는 효과가 없다 — 그런 경우 confidence가 매번 낮게 나와 애초에
+  탐지 자체가 발동하지 않기 때문이다.
+</p>
 
 <div class="monitor-frame">
   <div class="info-row">

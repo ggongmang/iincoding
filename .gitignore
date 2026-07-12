@@ -1,9 +1,14 @@
 # 실행 중 생성되는 개인 로그/상태 파일 (커밋하면 안 됨)
 ids_events.db
 ids_events_test.db
+ids_events_stress_test.db
 blocked_ips.json
 whitelist.json
-stream_buffer.csv
+
+# PyInstaller 빌드 산출물 (용량 크고 GitHub 100MB 제한 초과 - GitHub Release에만 업로드)
+dist/
+build/
+*.spec
 
 # 원본 CICIDS2017 CSV (용량 크고, 재배포 라이선스 확인 필요 - 대신 다운로드 링크를 README에 안내)
 *.pcap_ISCX.csv
